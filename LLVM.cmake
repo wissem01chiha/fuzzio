@@ -1,8 +1,8 @@
 # Copyright 2026, Wissem Chiha.
 #
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 #
-# Distributed under the MIT Software License.
+# Distributed under the Apache-2.0 Software License.
 # (See accompanying file LICENSE.txt or copy at
 # http://www.boost.org/LICENSEtxt)
 #
@@ -35,18 +35,14 @@
 # https://releases.llvm.org/
 
 if(DEFINED LLVM_VERSION AND DEFINED LLVM_SDK_VERSION)
-    message(FATAL_ERROR "Only one LLVM_VERSION or LLVM_SDK_VERSION should be defined")
+  message(FATAL_ERROR "Only one LLVM_VERSION or LLVM_SDK_VERSION should be defined")
 endif()
 
-if(DEFINED LLVM_VERSION)
-  set(LLVM_MAX_SUPPORTED_VERSION "23.1.8")
-  set(LLVM_MIN_SUPPORTED_VERSION "7.0.1")
-endif()
+set(LLVM_MAX_SUPPORTED_VERSION "23.1.8")
+set(LLVM_MIN_SUPPORTED_VERSION "7.0.1")
+set(LLVM_SDK_MAX_SUPPORTED_VERSION "22.1.8")
+set(LLVM_SDK_MIN_SUPPORTED_VERSION "9.0.1")
 
-if(DEFINED LLVM_SDK_VERSION)
-  set(LLVM_SDK_MAX_SUPPORTED_VERSION "22.1.8")
-  set(LLVM_SDK_MIN_SUPPORTED_VERSION "9.0.1")
-endif()
 
 if(DEFINED LLVM_SDK_VERSION)
   if(LLVM_SDK_VERSION VERSION_GREATER LLVM_SDK_MAX_SUPPORTED_VERSION OR
