@@ -18,3 +18,5 @@ local LibFuzzerURL = "https://releases.llvm.org/3.8.1/docs/LibFuzzer.html"
 
 -- read the global fuzzing configuration file
 local conf = toml.parse("nihfuzz.conf.toml")
+
+print("nihfuzz : ")

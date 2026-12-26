@@ -1,5 +1,5 @@
 {
-"generators": [
+  "generators": [
     {
       "id": "ini_text",
       "type": "std::string",

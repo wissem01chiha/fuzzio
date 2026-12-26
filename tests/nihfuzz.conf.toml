@@ -5,6 +5,10 @@ name = "parse"
 input_type=""
 return_type = "int"
 
+
+[g]
+gnerte_harness_per_targte=flase
+
 # this configuration is related to the fuzzing harness
 # # to be gnerted by nihfuzz
 [target]

@@ -28,72 +28,70 @@
 #define NIHFUZZ_VERSION_MINOR 1
 #define NIHFUZZ_VERSION_PATCH 0
 
-#include <cstdint>
+#include <algorithm>
 #include <cstddef>
-#include <utility>
-#include <functional>
-#include <string>
-#include <vector>
-#include <set>
-#include <algorithm>
+#include <cstdint>
 #include <cstring>
+#include <functional>
 #include <map>
+#include <set>
+#include <string>
 #include <tuple>
-#include <algorithm>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 // small lighewigh FuzzInout contex
 class LLVMFuzzInput final {
 public:
-    LLVMFuzzInput(const uint8_t* data, size_t size) : m_data(data), m_size(size) {}
+  LLVMFuzzInput(const uint8_t *data, size_t size)
+      : m_data(data), m_size(size) {}
 
-    size_t remain() const { return m_size - m_offset;}
+  size_t remain() const { return m_size - m_offset; }
 
-    /// we restrict the conume to integrla unisgned and no-bool types
-    /// /because arbitrray raw bytes do not produce necarraly valid bool reperttaion and float one
-    /// they can be NAN or infinte
-    template<typename T>
-    T consume() {
-        static_assert(std::is_integral_v<T> && std::is_unsigned_v<T> &&!std::is_same_v<T, bool>,"");
-        T value = 0;
-        constexpr size_t width = sizeof(T);
-        const size_t n = std::min(width, remain());
+  /// we restrict the conume to integrla unisgned and no-bool types
+  /// /because arbitrray raw bytes do not produce necarraly valid bool
+  /// reperttaion and float one they can be NAN or infinte
+  template <typename T> T consume() {
+    static_assert(std::is_integral_v<T> && std::is_unsigned_v<T> &&
+                      !std::is_same_v<T, bool>,
+                  "");
+    T value = 0;
+    constexpr size_t width = sizeof(T);
+    const size_t n = std::min(width, remain());
 
-        for (size_t i = 0; i < n; ++i) {
-            value |= static_cast<T>(m_data[m_offset++])
-                     << (i * 8);
-        }
-        return value;
+    for (size_t i = 0; i < n; ++i) {
+      value |= static_cast<T>(m_data[m_offset++]) << (i * 8);
     }
+    return value;
+  }
 
-    /// this is for StringGen that needs to consume multiple consecutive bytes.
-    std::string consumeBytes(size_t count) {
-        count = std::min(count, remain());
-        std::string result;
-        result.reserve(count);
+  /// this is for StringGen that needs to consume multiple consecutive bytes.
+  std::string consumeBytes(size_t count) {
+    count = std::min(count, remain());
+    std::string result;
+    result.reserve(count);
 
-        for (size_t i = 0; i < count; ++i) {
-            result.push_back(
-                static_cast<char>(m_data[m_offset++])
-            );
-        }
-        return result;
+    for (size_t i = 0; i < count; ++i) {
+      result.push_back(static_cast<char>(m_data[m_offset++]));
     }
+    return result;
+  }
+
 private:
-    const uint8_t* m_data;
-    size_t m_size;
-    size_t m_offset = 0;
+  const uint8_t *m_data;
+  size_t m_size;
+  size_t m_offset = 0;
 };
 
 // base inetrface for all compoable gnertors
-template<typename T>
-class FuzzGen {
+template <typename T> class FuzzGen {
 public:
-    using ValueType = T;
+  using ValueType = T;
 
-    virtual T generate(LLVMFuzzInput& input) const = 0;
+  virtual T generate(LLVMFuzzInput &input) const = 0;
 
-    virtual ~FuzzGen() = default;
+  virtual ~FuzzGen() = default;
 };
 
 /// baisc gnertor for integtaela data types
@@ -107,14 +105,11 @@ public:
 /// IntegralGen<int> gen;
 /// int value = gen.generate(input);
 ///
-template<typename T>
-class IntegralGen final : public FuzzGen<T> {
-    static_assert(std::is_integral_v<T>, "");
+template <typename T> class IntegralGen final : public FuzzGen<T> {
+  static_assert(std::is_integral_v<T>, "");
 
 public:
-    T generate(LLVMFuzzInput& input) const override {
-        return input.consume<T>();
-    }
+  T generate(LLVMFuzzInput &input) const override { return input.consume<T>(); }
 };
 
 // generator for std::vector<Genertaor>, using compoitions,
@@ -124,40 +119,40 @@ public:
 //
 // VectorGen<IntegralGen<int>> vectorGen(intGen, 10);
 //
-// VectorGen<VectorGen<IntegralGen<int>>> matrixGen(vectorGen,5); // T here is int
+// VectorGen<VectorGen<IntegralGen<int>>> matrixGen(vectorGen,5); // T here is
+// int
 //
 // now the matrixGen can be fedded a an inpout compatible with libFuzzer
-// directly without too muc code effort  to get the write data type form the libFuzzer compatible input
-// LLVMFuzzInput input(data, size); //data and size are always comming for the fuzzer
-// std::vetcor<int> vec = matrixGen.generate(input);
+// directly without too muc code effort  to get the write data type form the
+// libFuzzer compatible input LLVMFuzzInput input(data, size); //data and size
+// are always comming for the fuzzer std::vetcor<int> vec =
+// matrixGen.generate(input);
 //
-template<typename ElemGen>
-class VectorGen final {
+template <typename ElemGen> class VectorGen final {
 public:
-    using T = typename ElemGen::ValueType;
-    using ValueType = std::vector<T>;
+  using T = typename ElemGen::ValueType;
+  using ValueType = std::vector<T>;
 
-    VectorGen(ElemGen elementGen, size_t maxElements)
-        : m_elementGen(std::move(elementGen)),
-          m_maxElements(maxElements) {}
+  VectorGen(ElemGen elementGen, size_t maxElements)
+      : m_elementGen(std::move(elementGen)), m_maxElements(maxElements) {}
 
-    ValueType generate(LLVMFuzzInput& input) const{
-        size_t limit = std::min(m_maxElements, size_t{255});
+  ValueType generate(LLVMFuzzInput &input) const {
+    size_t limit = std::min(m_maxElements, size_t{255});
 
-        size_t count =
-            input.consume<uint8_t>() % (limit + 1);
+    size_t count = input.consume<uint8_t>() % (limit + 1);
 
-        ValueType result;
-        result.reserve(count);
+    ValueType result;
+    result.reserve(count);
 
-        for (size_t i = 0; i < count; ++i) {
-            result.push_back(m_elementGen.generate(input));
-        }
-        return result;
+    for (size_t i = 0; i < count; ++i) {
+      result.push_back(m_elementGen.generate(input));
     }
+    return result;
+  }
+
 private:
-    ElemGen m_elementGen;
-    size_t m_maxElements;
+  ElemGen m_elementGen;
+  size_t m_maxElements;
 };
 
 /// Generator for fixed size array from std::array
@@ -167,79 +162,70 @@ private:
 /// LLVMFuzzInput input(data, size);
 ///
 /// std::array<int, 5> values = gen.generate(input);
-template<typename ElemGen, std::size_t N>
-class ArrayGen : public FuzzGen<ElemGen>{
-    public:
-        using T = typename ElemGen::ValueType;
-        using ValueType = std::array<T, N>;
-
-        explicit  ArrayGen(ElemGen elementGen) : m_elementGen(elementGen){
-        }
-
-        ValueType generate(LLVMFuzzInput& input) const {
-                ValueType result{};
-
-                for (std::size_t i = 0; i < N; ++i) {
-                    result[i] = m_elementGen.generate(input);
-                }
-
-                return result;
-            }
-
-    private:
-        ElemGen m_elementGen;
-};
-
-class StringGen final : public FuzzGen<std::string>{
+template <typename ElemGen, std::size_t N>
+class ArrayGen : public FuzzGen<ElemGen> {
 public:
-    using ValueType = std::string;
+  using T = typename ElemGen::ValueType;
+  using ValueType = std::array<T, N>;
 
-    explicit StringGen(size_t maxLength = 256)
-           : m_maxLength(maxLength) {}
+  explicit ArrayGen(ElemGen elementGen) : m_elementGen(elementGen) {}
 
-    ValueType generate(LLVMFuzzInput& input) const override {
-        size_t limit = std::min(m_maxLength,input.remain());
-        if (limit == 0) {return {};}
-        size_t length =input.consume<uint8_t>() % (limit + 1);
-        return input.consumeBytes(length);
-    };
+  ValueType generate(LLVMFuzzInput &input) const {
+    ValueType result{};
+
+    for (std::size_t i = 0; i < N; ++i) {
+      result[i] = m_elementGen.generate(input);
+    }
+
+    return result;
+  }
 
 private:
-        size_t m_maxLength;
-
+  ElemGen m_elementGen;
 };
 
-template<typename T>
-class FloatingGen : public FuzzGen<T> {
-    static_assert(std::is_floating_point_v<T>, "template para shoule be floating point");
-      static_assert(
-          std::is_same_v<T, float> ||
-          std::is_same_v<T, double>
-      );
+class StringGen final : public FuzzGen<std::string> {
+public:
+  using ValueType = std::string;
 
-    public:
-          using ValueType = T;
-          ValueType generate(LLVMFuzzInput& input) const override {
-                  static_assert(std::numeric_limits<T>::is_iec559);
+  explicit StringGen(size_t maxLength = 256) : m_maxLength(maxLength) {}
 
-                  using Bits = std::conditional_t<
-                      std::is_same_v<T, float>,
-                      uint32_t,
-                      uint64_t
-                  >;
+  ValueType generate(LLVMFuzzInput &input) const override {
+    size_t limit = std::min(m_maxLength, input.remain());
+    if (limit == 0) {
+      return {};
+    }
+    size_t length = input.consume<uint8_t>() % (limit + 1);
+    return input.consumeBytes(length);
+  };
 
-                  static_assert(sizeof(Bits) == sizeof(T));
-
-                  Bits bits = input.consume<Bits>();
-
-                  T value;
-                  std::memcpy(&value, &bits, sizeof(T));
-
-                  return value;
-              }
-
+private:
+  size_t m_maxLength;
 };
 
+template <typename T> class FloatingGen : public FuzzGen<T> {
+  static_assert(std::is_floating_point_v<T>,
+                "template para shoule be floating point");
+  static_assert(std::is_same_v<T, float> || std::is_same_v<T, double>);
+
+public:
+  using ValueType = T;
+  ValueType generate(LLVMFuzzInput &input) const override {
+    static_assert(std::numeric_limits<T>::is_iec559);
+
+    using Bits =
+        std::conditional_t<std::is_same_v<T, float>, uint32_t, uint64_t>;
+
+    static_assert(sizeof(Bits) == sizeof(T));
+
+    Bits bits = input.consume<Bits>();
+
+    T value;
+    std::memcpy(&value, &bits, sizeof(T));
+
+    return value;
+  }
+};
 
 /// explict instancation for float and double
 /// example to use LLVMFuzzInput input(data, size);
@@ -258,9 +244,9 @@ class DoubleGen final : public FloatingGen<double> {};
 
 class BoolGen final : public FuzzGen<bool> {
 public:
-    bool generate(LLVMFuzzInput& input) const override {
-        return (input.consume<uint8_t>() & 1) != 0;
-    }
+  bool generate(LLVMFuzzInput &input) const override {
+    return (input.consume<uint8_t>() & 1) != 0;
+  }
 };
 
 /// a std::set generator
@@ -274,40 +260,32 @@ public:
 ///   LLVMFuzzInput input(data, size);
 ///   std::set<int> values = gen.generate(input);
 ///
-template<typename ElemGen>
+template <typename ElemGen>
 class SetGen final : public FuzzGen<std::set<typename ElemGen::ValueType>> {
 public:
-    using T = typename ElemGen::ValueType;
-    using ValueType = std::set<T>;
+  using T = typename ElemGen::ValueType;
+  using ValueType = std::set<T>;
 
-    explicit SetGen(
-        ElemGen elementGen,
-        size_t maxElements = 100
-    )
-        : m_elementGen(std::move(elementGen)),
-          m_maxElements(maxElements) {}
+  explicit SetGen(ElemGen elementGen, size_t maxElements = 100)
+      : m_elementGen(std::move(elementGen)), m_maxElements(maxElements) {}
 
-    ValueType generate(LLVMFuzzInput& input) const override {
-        const size_t limit =
-            std::min(m_maxElements, size_t{255});
+  ValueType generate(LLVMFuzzInput &input) const override {
+    const size_t limit = std::min(m_maxElements, size_t{255});
 
-        const size_t count =
-            input.consume<uint8_t>() % (limit + 1);
+    const size_t count = input.consume<uint8_t>() % (limit + 1);
 
-        ValueType result;
+    ValueType result;
 
-        for (size_t i = 0; i < count; ++i) {
-            result.insert(
-                m_elementGen.generate(input)
-            );
-        }
-
-        return result;
+    for (size_t i = 0; i < count; ++i) {
+      result.insert(m_elementGen.generate(input));
     }
 
+    return result;
+  }
+
 private:
-    ElemGen m_elementGen;
-    size_t m_maxElements;
+  ElemGen m_elementGen;
+  size_t m_maxElements;
 };
 
 /// Generator for std::map<Key, Value>
@@ -322,71 +300,53 @@ private:
 ///   LLVMFuzzInput input(data, size);
 ///   std::map<int, std::string> values = gen.generate(input);
 ///
-template<
-    typename KeyGen,
-    typename MappedGen,
-    typename Compare = std::less<typename KeyGen::ValueType>
->
+template <typename KeyGen, typename MappedGen,
+          typename Compare = std::less<typename KeyGen::ValueType>>
 class MapGen final
-    : public FuzzGen<
-          std::map<
-              typename KeyGen::ValueType,
-              typename MappedGen::ValueType,
-              Compare
-          >
-      > {
+    : public FuzzGen<std::map<typename KeyGen::ValueType,
+                              typename MappedGen::ValueType, Compare>> {
 public:
-    using Key = typename KeyGen::ValueType;
-    using Mapped = typename MappedGen::ValueType;
-    using ValueType = std::map<Key, Mapped, Compare>;
+  using Key = typename KeyGen::ValueType;
+  using Mapped = typename MappedGen::ValueType;
+  using ValueType = std::map<Key, Mapped, Compare>;
 
-    explicit MapGen(
-        KeyGen keyGen,
-        MappedGen mappedGen,
-        size_t maxElements = 100,
-        Compare compare = Compare{}
-    )
-        : m_keyGen(std::move(keyGen)),
-          m_mappedGen(std::move(mappedGen)),
-          m_maxElements(maxElements),
-          m_compare(std::move(compare)) {}
+  explicit MapGen(KeyGen keyGen, MappedGen mappedGen, size_t maxElements = 100,
+                  Compare compare = Compare{})
+      : m_keyGen(std::move(keyGen)), m_mappedGen(std::move(mappedGen)),
+        m_maxElements(maxElements), m_compare(std::move(compare)) {}
 
-    ValueType generate(LLVMFuzzInput& input) const override {
-        const size_t limit =
-            std::min(m_maxElements, size_t{255});
+  ValueType generate(LLVMFuzzInput &input) const override {
+    const size_t limit = std::min(m_maxElements, size_t{255});
 
-        const size_t count =
-            input.consume<uint8_t>() % (limit + 1);
+    const size_t count = input.consume<uint8_t>() % (limit + 1);
 
-        ValueType result(m_compare);
+    ValueType result(m_compare);
 
-        for (size_t i = 0; i < count; ++i) {
-            Key key = m_keyGen.generate(input);
-            Mapped value = m_mappedGen.generate(input);
+    for (size_t i = 0; i < count; ++i) {
+      Key key = m_keyGen.generate(input);
+      Mapped value = m_mappedGen.generate(input);
 
-            result.insert_or_assign(
-                std::move(key),
-                std::move(value)
-            );
-        }
-
-        return result;
+      result.insert_or_assign(std::move(key), std::move(value));
     }
 
+    return result;
+  }
+
 private:
-    KeyGen m_keyGen;
-    MappedGen m_mappedGen;
-    size_t m_maxElements;
-    Compare m_compare;
+  KeyGen m_keyGen;
+  MappedGen m_mappedGen;
+  size_t m_maxElements;
+  Compare m_compare;
 };
 
 /// this is rellay for custom generators when we have some kind of structure
-/// and would define our proper genertaor type that generate a custom data struct from a raw
-/// bytes data
-/// auto userGen = ConstructGen<User>(IntegralGen<int>{},StringGen{128},BoolGen{});
-/// T is the retrun type to generate to the elment can be a struct define in user code
+/// and would define our proper genertaor type that generate a custom data
+/// struct from a raw bytes data auto userGen =
+/// ConstructGen<User>(IntegralGen<int>{},StringGen{128},BoolGen{}); T is the
+/// retrun type to generate to the elment can be a struct define in user code
 /// Note T must be constructible from the generated arguments.
-/// note the given class shoule have a constructor to construct it from it own argument eg
+/// note the given class shoule have a constructor to construct it from it own
+/// argument eg
 /// /**
 /// class Request {
 // public:
@@ -404,31 +364,28 @@ private:
 //     std::string payload_;
 //     bool enabled_;
 // };
-template<typename T, typename... Gens>
+template <typename T, typename... Gens>
 class ConstructGen final : public FuzzGen<T> {
 public:
-    using ValueType = T;
+  using ValueType = T;
 
-    explicit ConstructGen(Gens... generators)
-            : m_generators(std::move(generators)...) {}
+  explicit ConstructGen(Gens... generators)
+      : m_generators(std::move(generators)...) {}
 
-    ValueType generate(LLVMFuzzInput& input) const override {
-        return generateImpl(input,std::index_sequence_for<Gens...>{});
-    }
+  ValueType generate(LLVMFuzzInput &input) const override {
+    return generateImpl(input, std::index_sequence_for<Gens...>{});
+  }
 
 private:
-    template<std::size_t... I>
-     // Generate constructor arguments in tuple order.
-        ValueType generateImpl(
-            LLVMFuzzInput& input,
-            std::index_sequence<I...>
-        ) const {
-            auto args = std::tuple<typename Gens::ValueType...>{
-                std::get<I>(m_generators).generate(input)...
-            };
+  template <std::size_t... I>
+  // Generate constructor arguments in tuple order.
+  ValueType generateImpl(LLVMFuzzInput &input,
+                         std::index_sequence<I...>) const {
+    auto args = std::tuple<typename Gens::ValueType...>{
+        std::get<I>(m_generators).generate(input)...};
 
-            return std::make_from_tuple<T>(std::move(args));
-        }
+    return std::make_from_tuple<T>(std::move(args));
+  }
 
-   std::tuple<Gens...> m_generators;
+  std::tuple<Gens...> m_generators;
 };
