@@ -108,10 +108,6 @@ namespace fuzz
         virtual ~FuzzGen() = default;
     };
 
-
-
-   
-
     /// A String based generator that genarte std::string based data objects
     /// from raw fuzzing inputs
     class FUZZ_API StringGen final : public FuzzGen<std::string>
@@ -222,66 +218,6 @@ namespace fuzz
         size_t m_maxElements;
     };
 
-    /// Generator for std::map<key, value>
-    /// Example:
-    ///   MapGen<IntegralGen<int>, StringGen> gen(
-    ///   IntegralGen<int>{},
-    ///   StringGen(128),
-    ///   20
-    ///   );
-    ///   LLVMFuzzInput input(data, size);
-    ///   std::map<int, std::string> values = gen.generate(input);
-    template <typename KeyGen, typename MappedGen,
-              typename Compare = std::less<typename KeyGen::ValueType>>
-    class FUZZ_API MapGen final
-        : public FuzzGen<std::map<typename KeyGen::ValueType,
-                                  typename MappedGen::ValueType, Compare>>
-    {
-      public:
-        using Key = typename KeyGen::ValueType;
-        using Mapped = typename MappedGen::ValueType;
-        using ValueType = std::map<Key, Mapped, Compare>;
-
-        explicit MapGen(KeyGen keyGen, MappedGen mappedGen,
-                        size_t maxElements = 100, Compare compare = Compare{})
-            : m_keyGen(std::move(keyGen)), m_mappedGen(std::move(mappedGen)),
-              m_maxElements(maxElements), m_compare(std::move(compare))
-        {
-        }
-
-        ValueType generate(LLVMFuzzInput &input) const override
-        {
-            const size_t limit = std::min(m_maxElements, size_t{255});
-            const size_t count = input.consume<uint8_t>() % (limit + 1);
-            ValueType result(m_compare);
-            for (size_t i = 0; i < count; ++i)
-            {
-                Key key = m_keyGen.generate(input);
-                Mapped value = m_mappedGen.generate(input);
-                result.insert_or_assign(std::move(key), std::move(value));
-            }
-            return result;
-        }
-
-      private:
-        KeyGen m_keyGen;
-        MappedGen m_mappedGen;
-        size_t m_maxElements;
-        Compare m_compare;
-    };
-
-    /// same as previous but for unoredred_map generation
-    template <typename KeyGen, typename MappedGen,
-              typename Compare = std::less<typename KeyGen::ValueType>>
-    class FUZZ_API UnorderedMapGen final
-        : public FuzzGen<
-              std::unordered_map<typename KeyGen::ValueType,
-                                 typename MappedGen::ValueType, Compare>>
-    {
-      public:
-      private:
-    };
-
     template <typename ElemGen>
     class FUZZ_API OptionalGen : public FuzzGen<std::optional<ElemGen>>
     {
@@ -314,7 +250,6 @@ namespace fuzz
         T m_max;
     };
 
-
     /// VariantGen A std::variant of several generators
     template <typename T, typename... Gens>
     class FUZZ_API VariantGen final : public FuzzGen<T>
@@ -323,8 +258,6 @@ namespace fuzz
       private:
         std::variant<Gens...> m_generators;
     };
-
-
 
     namespace math
     {
@@ -392,8 +325,8 @@ namespace fuzz
     /// for tetsing functions with such kind of strings, we use the raw bytes
     /// from the input fuzzer and we mirror them, so the string length is always
     /// 2 * input length, passing a max length of maxLength we will only consume
-    /// maxLength/2 from the fuzzer bytes, note that this generator works on bytes
-    /// so multi-byte UTF-8 characters would be broken when reversed
+    /// maxLength/2 from the fuzzer bytes, note that this generator works on
+    /// bytes so multi-byte UTF-8 characters would be broken when reversed
     class FUZZ_API PalindromeStringGen final : public FuzzGen<std::string>
     {
       public:
@@ -406,26 +339,6 @@ namespace fuzz
 
       private:
         size_t m_maxLength;
-    };
-
-    /// A Json based generator that transfom arbitry byte of data
-    /// into a complinet json strings
-    class FUZZ_API JsonGen final
-    {
-      public:
-        JsonGen() {}
-
-      private:
-    };
-
-
-    ///
-    class FUZZ_API CSVGen final
-    {
-      public:
-        CSVGen() {}
-
-      private:
     };
 
 }; // namespace fuzz

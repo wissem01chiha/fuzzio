@@ -1,30 +1,52 @@
+/*
+ * Copyright 2026-2027 Wissem Chiha
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-/// Generator for fixed size array from std::array
-/// example hwo we generte an std::array<int, 5> from fuzzer input
-/// ArrayGen<IntegralGen<int>, 5> gen{IntegralGen<int>{}};
-///
-/// LLVMFuzzInput input(data, size);
-///
-/// std::array<int, 5> values = gen.generate(input);
-template <typename ElemGen, std::size_t N>
-class ArrayGen : public FuzzGen<ElemGen>
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
+
+namespace LLVMFuzz
 {
-  public:
-    using T = typename ElemGen::ValueType;
-    using ValueType = std::array<T, N>;
-
-    explicit ArrayGen(ElemGen elementGen) : m_elementGen(elementGen) {}
-
-    ValueType generate(LLVMFuzzInput &input) const
+    /// Generator for fixed size array from std::array
+    /// example hwo we generte an std::array<int, 5> from fuzzer input
+    /// ArrayGen<IntegralGen<int>, 5> gen{IntegralGen<int>{}};
+    ///
+    /// LLVMFuzzInput input(data, size);
+    ///
+    /// std::array<int, 5> values = gen.generate(input);
+    template <typename ElementGenerator, std::size_t N>
+    class ArrayGenerator : public LLVMFuzzGenerator<ElementGenerator>
     {
-        ValueType result{};
-        for (std::size_t i = 0; i < N; ++i)
-        {
-            result[i] = m_elementGen.generate(input);
-        }
-        return result;
-    }
+      public:
+        using T = typename ElementGenerator::ValueType;
+        using ValueType = std::array<T, N>;
 
-  private:
-    ElemGen m_elementGen;
-};
+        explicit ArrayGenerator(ElementGenerator elementGen) : m_elementGen(elementGen) {}
+
+        ValueType generate(LLVMFuzzInput &input) const
+        {
+            ValueType result{};
+            for (std::size_t i = 0; i < N; ++i)
+            {
+                result[i] = m_elementGen.generate(input);
+            }
+            return result;
+        }
+
+      private:
+        ElementGenerator m_elementGen;
+    };
+
+}; // namespace LLVMFuzz

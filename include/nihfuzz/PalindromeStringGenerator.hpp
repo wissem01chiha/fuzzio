@@ -20,29 +20,31 @@
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
-namespace LLVMFuzz  {
-
-/// This is a string generator to generate valid palindrome strings
-/// for tetsing functions with such kind of strings, we use the raw bytes
-/// from the input fuzzer and we mirror them, so the string length is always
-/// 2 * input length, passing a max length of maxLength we will only consume
-/// maxLength/2 from the fuzzer bytes, note that this generator works on bytes
-/// so multi-byte UTF-8 characters would be broken when reversed
-class PalindromeStringGen final : public LLVMFuzzGenerator<std::string>
+namespace LLVMFuzz
 {
-  public:
-    using ValueType = std::string;
-    explicit PalindromeStringGen(size_t maxLength = 256)
-        : m_maxLength(maxLength)
+
+    /// This is a string generator to generate valid palindrome strings
+    /// for tetsing functions with such kind of strings, we use the raw bytes
+    /// from the input fuzzer and we mirror them, so the string length is always
+    /// 2 * input length, passing a max length of maxLength we will only consume
+    /// maxLength/2 from the fuzzer bytes, note that this generator works on
+    /// bytes so multi-byte UTF-8 characters would be broken when reversed
+    class PalindromeStringGenerator final : public LLVMFuzzGenerator<std::string>
     {
-    }
-    ValueType generate(LLVMFuzzInput &input) const override {}
+      public:
+        using ValueType = std::string;
+        explicit PalindromeStringGenerator(size_t maxLength = 256)
+            : m_maxLength(maxLength)
+        {
+        }
+        ValueType generate(LLVMFuzzInput &input) const override {
+            return ValueType();
+        }
 
-  private:
-    size_t m_maxLength;
-};
+      private:
+        size_t m_maxLength;
+    };
 
-
-}; // namespace LLVMFuzz 
+}; // namespace LLVMFuzz
 
 #endif // STRING_HPP

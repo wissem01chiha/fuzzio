@@ -13,3 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+#ifndef CSVSTRINGGENERATOR_HPP
+#define CSVSTRINGGENERATOR_HPP
+
+#include "LLVMFuzzInput.hpp"
+#include "LLVMFuzzGenerator.hpp"
+
+
+#endif // CSVSTRINGGENERATOR_HPP

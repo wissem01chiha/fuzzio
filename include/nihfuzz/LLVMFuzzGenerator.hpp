@@ -19,17 +19,18 @@
 
 #include "LLVMFuzzInput.hpp"
 
-namespace LLVMFuzz  {
+namespace LLVMFuzz
+{
 
     ///
-template <typename T>
-class LLVMFuzzGenerator 
-{
-  public:
-    virtual T generate(LLVMFuzzInput &input) const = 0;
-    virtual ~LLVMFuzzGenerator() = default;
-};
+    template <typename T>
+    class LLVMFuzzGenerator
+    {
+      public:
+        virtual T generate(LLVMFuzzInput &input) const = 0;
+        virtual ~LLVMFuzzGenerator() = default;
+    };
 
-}; // namespace LLVMFuzz 
+}; // namespace LLVMFuzz
 
 #endif // LLVMFUZZGENERATOR_HPP

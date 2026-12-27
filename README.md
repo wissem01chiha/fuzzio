@@ -1,3 +1,5 @@
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/nihfuzz/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/nihfuzz/master)
+
 # nihfuzz
 
 nihfuzz is a small, lightweight, header-only C++17 library with utility scripts that speed up fuzzing harness generation for C++ projects. It provides composable generators that reduce the manual effort of bridging Clang guided fuzzing engine [LibFuzzer](https://releases.llvm.org/3.8.1/docs/LibFuzzer.html) input to custom user API functions.

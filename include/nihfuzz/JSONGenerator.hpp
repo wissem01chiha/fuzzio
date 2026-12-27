@@ -17,6 +17,15 @@
 #ifndef JSONGENERATOR_HPP
 #define JSONGENERATOR_HPP
 
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
 
+namespace LLVMFuzz
+{
+    class JSONGenerator final
+    {
+    };
+
+}; // namespace LLVMFuzz
 
 #endif // JSONGENERATOR_HPP

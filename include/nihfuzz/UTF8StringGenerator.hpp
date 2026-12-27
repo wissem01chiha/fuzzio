@@ -19,31 +19,34 @@
 
 #include "LLVMFuzzGenerator.hpp"
 
-namespace LLVMFuzz {
-
-/// A String based generator that genarte std::string based data objects
-/// from raw fuzzing inputs
-class UTF8StringGenerator final : public LLVMFuzzGenerator<std::string>
+namespace LLVMFuzz
 {
-  public:
 
-    explicit UTF8StringGenerator(size_t maxLength = 256) : m_maxLength(maxLength) {}
-
-    std::string generate(LLVMFuzzInput &input) const override
+    /// A String based generator that genarte std::string based data objects
+    /// from raw fuzzing inputs
+    class UTF8StringGenerator final : public LLVMFuzzGenerator<std::string>
     {
-        size_t limit = std::min(m_maxLength, input.remain());
-        if (limit == 0)
+      public:
+        explicit UTF8StringGenerator(size_t maxLength = 256)
+            : m_maxLength(maxLength)
         {
-            return {};
         }
-        size_t length = input.consume<uint8_t>() % (limit + 1);
-        return input.consumeBytes(length);
+
+        std::string generate(LLVMFuzzInput &input) const override
+        {
+            size_t limit = std::min(m_maxLength, input.remain());
+            if (limit == 0)
+            {
+                return {};
+            }
+            size_t length = input.consume<uint8_t>() % (limit + 1);
+            return input.consumeBytes(length);
+        };
+
+      private:
+        size_t m_maxLength;
     };
 
-  private:
-    size_t m_maxLength;
-};
-
-}; //namespace LLVMFuzz
+}; // namespace LLVMFuzz
 
 #endif /// UTF8STRINGGENERATOR_HPP

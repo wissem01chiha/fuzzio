@@ -17,13 +17,13 @@
 #ifndef LLVMFUZZINPUT_HPP
 #define LLVMFUZZINPUT_HPP
 
-#include <cstdint>
-#include <string>
-#include <math.h>
-#include <type_traits>
 #include <algorithm>
+#include <cstdint>
+#include <math.h>
+#include <string>
+#include <type_traits>
 
-namespace LLVMFuzz 
+namespace LLVMFuzz
 {
     /// A small lighewigh LLVMFuzzInput wrapper over C style LibFuzzer standrad
     /// input
@@ -79,6 +79,6 @@ namespace LLVMFuzz
         size_t m_offset = 0;
     };
 
-}; // namespace LLVMFuzz 
+}; // namespace LLVMFuzz
 
 #endif // LLVMFUZZINPUT_HPP
