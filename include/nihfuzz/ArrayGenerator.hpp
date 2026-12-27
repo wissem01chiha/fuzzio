@@ -33,7 +33,10 @@ namespace LLVMFuzz
         using T = typename ElementGenerator::ValueType;
         using ValueType = std::array<T, N>;
 
-        explicit ArrayGenerator(ElementGenerator elementGen) : m_elementGen(elementGen) {}
+        explicit ArrayGenerator(ElementGenerator elementGen)
+            : m_elementGen(elementGen)
+        {
+        }
 
         ValueType generate(LLVMFuzzInput &input) const
         {

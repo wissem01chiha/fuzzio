@@ -17,8 +17,7 @@
 #ifndef CSVSTRINGGENERATOR_HPP
 #define CSVSTRINGGENERATOR_HPP
 
-#include "LLVMFuzzInput.hpp"
 #include "LLVMFuzzGenerator.hpp"
-
+#include "LLVMFuzzInput.hpp"
 
 #endif // CSVSTRINGGENERATOR_HPP

@@ -29,7 +29,8 @@ namespace LLVMFuzz
     /// 2 * input length, passing a max length of maxLength we will only consume
     /// maxLength/2 from the fuzzer bytes, note that this generator works on
     /// bytes so multi-byte UTF-8 characters would be broken when reversed
-    class PalindromeStringGenerator final : public LLVMFuzzGenerator<std::string>
+    class PalindromeStringGenerator final
+        : public LLVMFuzzGenerator<std::string>
     {
       public:
         using ValueType = std::string;
@@ -37,7 +38,8 @@ namespace LLVMFuzz
             : m_maxLength(maxLength)
         {
         }
-        ValueType generate(LLVMFuzzInput &input) const override {
+        ValueType generate(LLVMFuzzInput &input) const override
+        {
             return ValueType();
         }
 

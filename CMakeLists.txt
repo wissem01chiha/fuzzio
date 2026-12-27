@@ -38,11 +38,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-CMAKE_DEPENDENT_OPTION(nihfuzz.tests
+cmake_dependent_option(nihfuzz.tests
   "Build the nihfuzz tests and integrate with ctest"
    ON "BUILD_TESTING" OFF)
 
-CMAKE_DEPENDENT_OPTION(nihfuzz.benchmark
+cmake_dependent_option(nihfuzz.benchmark
   "Build the mio benchmarking suite"
   ON "BUILD_TESTING" OFF)
 

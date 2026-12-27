@@ -218,13 +218,6 @@ namespace fuzz
         size_t m_maxElements;
     };
 
-    template <typename ElemGen>
-    class FUZZ_API OptionalGen : public FuzzGen<std::optional<ElemGen>>
-    {
-      public:
-      private:
-    };
-
     /// RangeGen is a build-in
     template <typename T>
     class FUZZ_API RangeGen final : public FuzzGen<T>
@@ -320,26 +313,6 @@ namespace fuzz
     }; // namespace math
 
     /// Other extra generators
-
-    /// This is a string generator to generate valid palindrome strings
-    /// for tetsing functions with such kind of strings, we use the raw bytes
-    /// from the input fuzzer and we mirror them, so the string length is always
-    /// 2 * input length, passing a max length of maxLength we will only consume
-    /// maxLength/2 from the fuzzer bytes, note that this generator works on
-    /// bytes so multi-byte UTF-8 characters would be broken when reversed
-    class FUZZ_API PalindromeStringGen final : public FuzzGen<std::string>
-    {
-      public:
-        using ValueType = std::string;
-        explicit PalindromeStringGen(size_t maxLength = 256)
-            : m_maxLength(maxLength)
-        {
-        }
-        ValueType generate(LLVMFuzzInput &input) const override {}
-
-      private:
-        size_t m_maxLength;
-    };
 
 }; // namespace fuzz
 
