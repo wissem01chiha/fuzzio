@@ -1,26 +1,4 @@
-version = "0.1.0"
-
-[function]
-name = "parse"
-input_type=""
-return_type = "int"
-
-
-[g]
-gnerte_harness_per_targte=flase
-
-# this configuration is related to the fuzzing harness
-# # to be gnerted by nihfuzz
-[target]
-name = "genarted_fuzz.cpp"
-target_output_name="genarted_fuzz"
-target_output_namepsace=false  # gnerte namepsaces in the ouput harness
-target_inlude_files ="IniParser.hpp" # this files shouled be insluded i the harness for the fuzzing api
-target_include_directories="c/.."
-targte_link_libriires= ""
-target_compile_flags=""
-
-# LLVM libfuzzer settings related
+# libfuzzer settings related
 [settings]
 corpus="fuzz/corpus"
 ignore_crashes=1

@@ -1,1 +1,13 @@
 BasedOnStyle: LLVM
+AlwaysBreakAfterReturnType: None
+AlwaysBreakAfterDefinitionReturnType: None
+ColumnLimit: 80
+IndentWidth: 4
+AlignOperands: false
+BreakBeforeBraces: Allman
+SpaceAfterTemplateKeyword: true
+Standard: c++17
+BreakTemplateDeclarations: Yes
+AlignTrailingComments: true
+SortIncludes: true
+NamespaceIndentation: All
