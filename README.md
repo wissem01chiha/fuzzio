@@ -1,4 +1,5 @@
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/nihfuzz/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/nihfuzz/master)
+[![Nihfuzz Test Pipeline](https://github.com/wissem01chiha/nihfuzz/actions/workflows/test.yml/badge.svg)](https://github.com/wissem01chiha/nihfuzz/actions/workflows/test.yml)
 
 # nihfuzz
 
