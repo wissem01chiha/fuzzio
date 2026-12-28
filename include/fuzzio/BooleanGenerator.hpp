@@ -33,6 +33,6 @@ namespace LLVMFuzz
         }
     };
 
-} // namespace LLVMFuzz
+}; // namespace LLVMFuzz
 
 #endif // BOOLEANGENERATOR_HPP

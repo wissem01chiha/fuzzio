@@ -1,6 +1,7 @@
 ![GitHub License](https://img.shields.io/github/license/wissem01chiha/fuzzio)
 [![pre-commit.ci status](https://results.pre-commit.ci/badge/github/wissem01chiha/fuzzio/master.svg)](https://results.pre-commit.ci/latest/github/wissem01chiha/fuzzio/master)
 [![CI Test Pipeline](https://github.com/wissem01chiha/fuzzio/actions/workflows/test.yml/badge.svg)](https://github.com/wissem01chiha/fuzzio/actions/workflows/test.yml)
+[![CodeFactor](https://www.codefactor.io/repository/github/wissem01chiha/fuzzio/badge)](https://www.codefactor.io/repository/github/wissem01chiha/fuzzio)
 
 <!-- omit in toc -->
 # fuzzio

@@ -25,24 +25,24 @@ namespace LLVMFuzz
     // example of a genartor for a 2dmatrix
     //  IntegralGen<int> intGen;
     //
-    // VectorGen<IntegralGen<int>> vectorGen(intGen, 10);
+    // VectorBasedGenerator<IntegralGen<int>> vectorGen(intGen, 10);
     //
-    // VectorGen<VectorGen<IntegralGen<int>>> matrixGen(vectorGen,5); // T here
-    // is int
+    // VectorBasedGenerator<VectorBasedGenerator<IntegralGen<int>>>
+    // matrixGen(vectorGen,5); // T here is int
     //
     // now the matrixGen can be fedded a an inpout compatible with libFuzzer
     // directly without too muc code effort  to get the write data type form the
     // libFuzzer compatible input LLVMFuzzInput input(data, size); //data and
     // size are always comming for the fuzzer std::vetcor<int> vec =
     // matrixGen.generate(input);
-    template <typename ElemGen>
-    class VectorGen final
+    template <typename ElementGenerator>
+    class VectorBasedGenerator final
     {
       public:
-        using T = typename ElemGen::ValueType;
+        using T = typename ElementGenerator::ValueType;
         using ValueType = std::vector<T>;
 
-        VectorGen(ElemGen elementGen, size_t maxElements)
+        VectorBasedGenerator(ElementGenerator elementGen, size_t maxElements)
             : m_elementGen(std::move(elementGen)), m_maxElements(maxElements)
         {
         }
@@ -61,7 +61,7 @@ namespace LLVMFuzz
         }
 
       private:
-        ElemGen m_elementGen;
+        ElementGenerator m_elementGen;
         size_t m_maxElements;
     };
 

@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+#ifndef SIZEBASEDGENERATOR_HPP
+#define SIZEBASEDGENERATOR_HPP
+
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
@@ -34,3 +37,5 @@ namespace LLVMFuzz
     };
 
 }; // namespace LLVMFuzz
+
+#endif // SIZEBASEDGENERATOR_HPP

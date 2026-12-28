@@ -28,7 +28,6 @@ namespace LLVMFuzz
     /// ArrayBasedGenerator<IntegralGenerator<int>, 5>
     /// gen{IntegralGenerator<int>{}}; LLVMFuzzInput input(data, size);
     /// std::array<int, 5> values = gen.generate(input);
-    ///
     template <typename ElementGenerator, std::size_t N>
     class ArrayBasedGenerator : public LLVMFuzzGenerator<ElementGenerator>
     {

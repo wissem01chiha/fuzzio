@@ -35,7 +35,6 @@ namespace LLVMFuzz
     /// or if we want to use inside a vector
     /// VectorGen<FloatGen> floatVectorGen(FloatGen{}, 100);
     /// VectorGen<DoubleGen> doubleVectorGen(DoubleGen{}, 100);
-
     template <typename T>
     class FloatingPointGenerator : public LLVMFuzzGenerator<T>
     {
@@ -57,26 +56,26 @@ namespace LLVMFuzz
         }
     };
 
-    class FloatGenerator final : public FloatingPointGenerator<float>
-    {
-    };
-    class DoubleGenerator final : public FloatingPointGenerator<double>
-    {
-    };
-
     /// Returns a floating point numeric (either double or float) without
     /// NAN or infinity similar to FloatingGen generator
     template <typename T>
-    class FiniteFloatingGen final : public LLVMFuzzGenerator<T>
+    class FiniteFloatingGenerator final : public LLVMFuzzGenerator<T>
     {
         static_assert(std::is_floating_point_v<T>);
 
       public:
         using ValueType = T;
-        explicit FiniteFloatingGen() {}
+        explicit FiniteFloatingGenerator() {}
         ValueType generate(LLVMFuzzInput &input) const override {}
 
       private:
+    };
+
+    class FloatGenerator final : public FloatingPointGenerator<float>
+    {
+    };
+    class DoubleGenerator final : public FloatingPointGenerator<double>
+    {
     };
 
 } // namespace LLVMFuzz

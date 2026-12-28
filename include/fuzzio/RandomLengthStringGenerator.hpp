@@ -28,7 +28,7 @@ namespace LLVMFuzz
       public:
         using T = std::string;
         explicit RandomLengthStringGenerator(int seed) : m_seed(seed) {}
-        T generate(LLVMFuzzInput &input) const override;
+        T generate(LLVMFuzzInput &input) const override {}
 
       private:
         int m_seed;
