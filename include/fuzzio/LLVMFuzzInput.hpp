@@ -17,6 +17,7 @@
 #ifndef LLVMFUZZINPUT_HPP
 #define LLVMFUZZINPUT_HPP
 
+#include "LLVMFuzzTrace.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <math.h>
@@ -26,40 +27,44 @@
 namespace LLVMFuzz
 {
     /// A small lighewigh LLVMFuzzInput wrapper over C style LibFuzzer standrad
-    /// input
+    ///  input
     class LLVMFuzzInput final
     {
       public:
-        LLVMFuzzInput(const uint8_t *data, size_t size)
-            : m_data(data), m_size(size)
+        LLVMFuzzInput(const uint8_t *data, size_t size) : data(data), size(size)
         {
         }
 
-        ///
-        size_t remain() const { return m_size - m_offset; }
+        /// we set
+        void setTrace(LLVMFuzzTrace *trace) { trace = trace; }
 
-        /// we restrict the conume to integrla unisgned and no-bool types
-        /// /because arbitrray raw bytes do not produce necarraly valid bool
-        /// reperttaion and float one they can be NAN or infinte
+        size_t remain() const { return size - offset; }
+
+        // we restrict the conume to integrla unisgned and no-bool types
+        // because arbitrray raw bytes do not produce necarraly valid bool
+        // reperttaion and float one they can be NAN or infinte
+        // Note : input exhaustion handling : when no bytes remain, we returns
+        // zero.
         template <typename T>
         T consume()
         {
+            static_assert(CHAR_BIT == 8);
+
             static_assert(std::is_integral_v<T> && std::is_unsigned_v<T> &&
-                              !std::is_same_v<T, bool>,
-                          "");
+                          !std::is_same_v<T, bool>);
             T value = 0;
             constexpr size_t width = sizeof(T);
             const size_t n = std::min(width, remain());
 
             for (size_t i = 0; i < n; ++i)
             {
-                value |= static_cast<T>(m_data[m_offset++]) << (i * 8);
+                value |= static_cast<T>(data[offset++]) << (i * 8);
             }
             return value;
         }
 
-        /// this is for StringGen that needs to consume multiple consecutive
-        /// bytes.
+        // this is for StringGen that needs to consume multiple consecutive
+        // bytes.
         std::string consumeBytes(size_t count)
         {
             count = std::min(count, remain());
@@ -68,15 +73,29 @@ namespace LLVMFuzz
 
             for (size_t i = 0; i < count; ++i)
             {
-                result.push_back(static_cast<char>(m_data[m_offset++]));
+                result.push_back(static_cast<char>(data[offset++]));
             }
             return result;
         }
 
+        /// Returns the current shared offset cursor, this indicates the
+        /// current consumption bytes by the generators
+        size_t getPosition() const { return offset; }
+
+        /// @brief if wa want to split the input into 2 for nested generatros
+        std::pair<LLVMFuzzInput, LLVMFuzzInput> splitEqual() const
+        {
+            const size_t middle = size / 2;
+
+            return {LLVMFuzzInput(data, middle),
+                    LLVMFuzzInput(data + middle, size - middle)};
+        }
+
       private:
-        const uint8_t *m_data;
-        size_t m_size;
-        size_t m_offset = 0;
+        const uint8_t *data;
+        LLVMFuzzTrace *trace = nullptr;
+        size_t size;
+        size_t offset = 0;
     };
 
 }; // namespace LLVMFuzz

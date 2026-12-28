@@ -42,8 +42,9 @@ namespace LLVMFuzz
         using Mapped = typename MappedGen::ValueType;
         using ValueType = std::map<Key, Mapped, Compare>;
 
-        explicit MapGen(KeyGen keyGen, MappedGen mappedGen,
-                        size_t maxElements = 100, Compare compare = Compare{})
+        explicit MapBasedGenerator(KeyGen keyGen, MappedGen mappedGen,
+                                   size_t maxElements = 100,
+                                   Compare compare = Compare{})
             : m_keyGen(std::move(keyGen)), m_mappedGen(std::move(mappedGen)),
               m_maxElements(maxElements), m_compare(std::move(compare))
         {
