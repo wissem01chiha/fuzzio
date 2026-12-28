@@ -14,28 +14,27 @@
  * limitations under the License.
  */
 
+/// RangeGen is a build-in
+template <typename T>
+class RangeGen final : public LLVMFuzzGenerator<T>
+{
+    static_assert(std::is_integral_v<T> && !std::is_same_v<T, bool>);
+    using U = std::make_unsigned_t<T>;
 
-    /// RangeGen is a build-in
-    template <typename T>
-    class  RangeGen final : public LLVMFuzzGenerator<T>
+  public:
+    RangeGen(T min, T max) : m_min(min), m_max(max) { assert(min <= max); }
+
+    T generate(LLVMFuzzInput &input) const override
     {
-        static_assert(std::is_integral_v<T> && !std::is_same_v<T, bool>);
-        using U = std::make_unsigned_t<T>;
+        const U span =
+            static_cast<U>(static_cast<U>(m_max) - static_cast<U>(m_min));
+        U raw = input.consume<U>();
+        if (span != std::numeric_limits<U>::max())
+            raw %= static_cast<U>(span + 1);
+        return static_cast<T>(static_cast<U>(m_min) + raw);
+    }
 
-      public:
-        RangeGen(T min, T max) : m_min(min), m_max(max) { assert(min <= max); }
-
-        T generate(LLVMFuzzInput &input) const override
-        {
-            const U span =
-                static_cast<U>(static_cast<U>(m_max) - static_cast<U>(m_min));
-            U raw = input.consume<U>();
-            if (span != std::numeric_limits<U>::max())
-                raw %= static_cast<U>(span + 1);
-            return static_cast<T>(static_cast<U>(m_min) + raw);
-        }
-
-      private:
-        T m_min;
-        T m_max;
-    };
+  private:
+    T m_min;
+    T m_max;
+};

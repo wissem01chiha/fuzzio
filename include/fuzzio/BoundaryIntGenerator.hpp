@@ -1,4 +1,4 @@
- /*
+/*
  * Copyright 2026-2027 Wissem Chiha
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,17 +14,22 @@
  * limitations under the License.
  */
 
- 
- 
- /// Returns a sample from 0, ±1, min, max, powers of two ±1, usful in
-        /// overflow detection and off-by-one bugs
-        template <typename T>
-        class BoundaryIntGen final : public LLVMFuzzGenerator<T>
-        {
-          public:
-            using ValueType = T;
-            explicit BoundaryIntGen() {}
-            ValueType generate(LLVMFuzzInput &input) const override {}
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
 
-          private:
-        };
+namespace LLVMFuzz
+{
+    /// Returns a sample from 0, ±1, min, max, powers of two ±1, usful in
+    /// overflow detection and off-by-one bugs
+    template <typename T>
+    class BoundaryIntGenerator final : public LLVMFuzzGenerator<T>
+    {
+      public:
+        using ValueType = T;
+        explicit BoundaryIntGenerator() {}
+        ValueType generate(LLVMFuzzInput &input) const override {}
+
+      private:
+    };
+
+}; // namespace LLVMFuzz

@@ -57,28 +57,27 @@ namespace LLVMFuzz
         }
     };
 
-    class FloatGenerator final : public FloatingPointGenerator <float>
+    class FloatGenerator final : public FloatingPointGenerator<float>
     {
     };
     class DoubleGenerator final : public FloatingPointGenerator<double>
     {
     };
 
+    /// Returns a floating point numeric (either double or float) without
+    /// NAN or infinity similar to FloatingGen generator
+    template <typename T>
+    class FiniteFloatingGen final : public LLVMFuzzGenerator<T>
+    {
+        static_assert(std::is_floating_point_v<T>);
 
-        /// Returns a floating point numeric (either double or float) without
-        /// NAN or infinity similar to FloatingGen generator
-        template <typename T>
-        class FiniteFloatingGen final : public LLVMFuzzGenerator<T>
-        {
-            static_assert(std::is_floating_point_v<T>);
+      public:
+        using ValueType = T;
+        explicit FiniteFloatingGen() {}
+        ValueType generate(LLVMFuzzInput &input) const override {}
 
-          public:
-            using ValueType = T;
-            explicit FiniteFloatingGen() {}
-            ValueType generate(LLVMFuzzInput &input) const override {}
-
-          private:
-        };
+      private:
+    };
 
 } // namespace LLVMFuzz
 

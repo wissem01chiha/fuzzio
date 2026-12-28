@@ -24,13 +24,12 @@ namespace LLVMFuzz
 {
     class JsonBasedGenerator final : public LLVMFuzzGenerator<std::string>
     {
-        public:
-            using T= std::string;
-            JsonBasedGenerator()=default;
-            T generate(LLVMFuzzInput &input) const override{
+      public:
+        using T = std::string;
+        JsonBasedGenerator() = default;
+        T generate(LLVMFuzzInput &input) const override {}
 
-            }
-        private:
+      private:
     };
 
 }; // namespace LLVMFuzz

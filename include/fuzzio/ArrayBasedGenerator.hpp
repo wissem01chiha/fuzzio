@@ -24,11 +24,11 @@ namespace LLVMFuzz
 {
     /// Generator for fixed size array from std::array
     /// example hwo we generte an std::array<int, 5> from fuzzer input
-    /// 
-    /// ArrayBasedGenerator<IntegralGenerator<int>, 5> gen{IntegralGenerator<int>{}};
-    /// LLVMFuzzInput input(data, size);
+    ///
+    /// ArrayBasedGenerator<IntegralGenerator<int>, 5>
+    /// gen{IntegralGenerator<int>{}}; LLVMFuzzInput input(data, size);
     /// std::array<int, 5> values = gen.generate(input);
-    /// 
+    ///
     template <typename ElementGenerator, std::size_t N>
     class ArrayBasedGenerator : public LLVMFuzzGenerator<ElementGenerator>
     {

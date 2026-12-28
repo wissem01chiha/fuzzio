@@ -17,12 +17,11 @@
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
-
 /// VariantGen A std::variant of several generators
-    template <typename T, typename... Gens>
-    class VariantGen final : public LLVMFuzzGenerator<T>
-    {
-      public:
-      private:
-        std::variant<Gens...> m_generators;
-    };
+template <typename T, typename... Gens>
+class VariantGen final : public LLVMFuzzGenerator<T>
+{
+  public:
+  private:
+    std::variant<Gens...> m_generators;
+};

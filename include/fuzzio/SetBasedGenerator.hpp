@@ -17,40 +17,38 @@
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
+/// Generator for std::set<T>
+///
+/// Example:
+///   SetGen<IntegralGen<int>> gen(IntegralGen<int>{}, 20);
+///
+///   LLVMFuzzInput input(data, size);
+///   std::set<int> values = gen.generate(input);
+template <typename ElemGen>
+class SetGen final : public FuzzGen<std::set<typename ElemGen::ValueType>>
+{
+  public:
+    using T = typename ElemGen::ValueType;
+    using ValueType = std::set<T>;
 
-    /// Generator for std::set<T>
-    ///
-    /// Example:
-    ///   SetGen<IntegralGen<int>> gen(IntegralGen<int>{}, 20);
-    ///
-    ///   LLVMFuzzInput input(data, size);
-    ///   std::set<int> values = gen.generate(input);
-    template <typename ElemGen>
-    class  SetGen final
-        : public FuzzGen<std::set<typename ElemGen::ValueType>>
+    explicit SetGen(ElemGen elementGen, size_t maxElements = 100)
+        : m_elementGen(std::move(elementGen)), m_maxElements(maxElements)
     {
-      public:
-        using T = typename ElemGen::ValueType;
-        using ValueType = std::set<T>;
+    }
 
-        explicit SetGen(ElemGen elementGen, size_t maxElements = 100)
-            : m_elementGen(std::move(elementGen)), m_maxElements(maxElements)
+    ValueType generate(LLVMFuzzInput &input) const override
+    {
+        const size_t limit = std::min(m_maxElements, size_t{255});
+        const size_t count = input.consume<uint8_t>() % (limit + 1);
+        ValueType result;
+        for (size_t i = 0; i < count; ++i)
         {
+            result.insert(m_elementGen.generate(input));
         }
+        return result;
+    }
 
-        ValueType generate(LLVMFuzzInput &input) const override
-        {
-            const size_t limit = std::min(m_maxElements, size_t{255});
-            const size_t count = input.consume<uint8_t>() % (limit + 1);
-            ValueType result;
-            for (size_t i = 0; i < count; ++i)
-            {
-                result.insert(m_elementGen.generate(input));
-            }
-            return result;
-        }
-
-      private:
-        ElemGen m_elementGen;
-        size_t m_maxElements;
-    };
+  private:
+    ElemGen m_elementGen;
+    size_t m_maxElements;
+};

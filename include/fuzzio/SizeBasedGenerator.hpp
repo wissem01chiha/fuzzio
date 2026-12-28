@@ -23,7 +23,7 @@ namespace LLVMFuzz
     /// Returns a strictly poistive integer usful for functions that consume
     /// size lengths like 0, 1, capacity−1, capacity, capacity+1, to detect
     /// buffer overflows
-    class  SizeBasedGenerator final : public LLVMFuzzGenerator<size_t>
+    class SizeBasedGenerator final : public LLVMFuzzGenerator<size_t>
     {
       public:
         using ValueType = size_t;

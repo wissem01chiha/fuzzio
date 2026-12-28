@@ -33,11 +33,9 @@
 #include "fuzzio/MapBasedGenerator.hpp"
 #include "fuzzio/PalindromeStringGenerator.hpp"
 #include "fuzzio/RandomLengthStringGenerator.hpp"
-#include "fuzzio/UTF8StringGenerator.hpp"
 #include "fuzzio/SizeBasedGenerator.hpp"
-#include "fuzzio/VectorGenerator.hpp"
+#include "fuzzio/UTF8StringGenerator.hpp"
+#include "fuzzio/VectorBasedGenerator.hpp"
 #include "fuzzio/XmlBasedGenerator.hpp"
 
 #endif // FUZZIO_HPP
-
-

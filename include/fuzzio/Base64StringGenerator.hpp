@@ -19,5 +19,5 @@
 
 namespace LLVMFuzz
 {
-    
+
 } // namespace LLVMFuzz

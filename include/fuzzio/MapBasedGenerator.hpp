@@ -33,8 +33,9 @@ namespace LLVMFuzz
     template <typename KeyGen, typename MappedGen,
               typename Compare = std::less<typename KeyGen::ValueType>>
     class MapBasedGenerator final
-        : public LLVMFuzzGenerator<std::map<typename KeyGen::ValueType,
-                                  typename MappedGen::ValueType, Compare>>
+        : public LLVMFuzzGenerator<
+              std::map<typename KeyGen::ValueType,
+                       typename MappedGen::ValueType, Compare>>
     {
       public:
         using Key = typename KeyGen::ValueType;

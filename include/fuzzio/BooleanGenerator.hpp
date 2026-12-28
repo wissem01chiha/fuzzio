@@ -26,7 +26,7 @@ namespace LLVMFuzz
     class BooleanGenerator final : public LLVMFuzzGenerator<bool>
     {
       public:
-        BooleanGenerator()=default;
+        BooleanGenerator() = default;
         bool generate(LLVMFuzzInput &input) const override
         {
             return (input.consume<uint8_t>() & 1) != 0;
