@@ -21,10 +21,11 @@ namespace LLVMFuzz
 {
 
     template <typename T>
-    class LLVMFuzzFormatter {
-        public:
-            virtual T format() const = 0;
-            virtual ~LLVMFuzzFormatter() = default;
+    class LLVMFuzzFormatter
+    {
+      public:
+        virtual T format() const = 0;
+        virtual ~LLVMFuzzFormatter() = default;
     };
 
 }; // namespace LLVMFuzz

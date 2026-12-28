@@ -17,10 +17,10 @@
 #ifndef LLVMFUZZTRACE_HPP
 #define LLVMFUZZTRACE_HPP
 
-#include <string>
 #include <cstdint>
-#include <vector>
 #include <iostream>
+#include <string>
+#include <vector>
 
 namespace LLVMFuzz
 {
@@ -36,21 +36,17 @@ namespace LLVMFuzz
 
     class LLVMFuzzTrace final
     {
-    public:
+      public:
         void record(LLVMFuzzTraceEvent event)
         {
             events.push_back(std::move(event));
         }
 
-        const auto& getEvents() const
-        {
-            return events;
-        }
+        const auto &getEvents() const { return events; }
 
-        void print(std::ostream){
+        void print(std::ostream) {}
 
-        }
-    private:
+      private:
         std::vector<LLVMFuzzTraceEvent> events;
     };
 
