@@ -15,22 +15,14 @@
  */
 
 #include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
 
-namespace LLVMFuzz
-{
 
-    /// a
-    /// https://github.com/llvm/llvm-project/blob/4ec8b5663ddbac3a79ee03cc25279f80d8a20a33/compiler-rt/include/fuzzer/FuzzedDataProvider.h#L56
-    /// inspired generator, it generate a randommly string with a random length
-    /// givne an intial seed
-    class RandomLengthStringGenerator final
-        : public LLVMFuzzGenerator<std::string>
+/// VariantGen A std::variant of several generators
+    template <typename T, typename... Gens>
+    class VariantGen final : public LLVMFuzzGenerator<T>
     {
       public:
-        explicit RandomLengthStringGenerator(int seed) : m_seed(seed) {}
-
       private:
-        int m_seed;
+        std::variant<Gens...> m_generators;
     };
-
-}; // namespace LLVMFuzz

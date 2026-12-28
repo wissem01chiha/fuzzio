@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+#ifndef ARRAYBASEDGENERATOR_HPP
+#define ARRAYBASEDGENERATOR_HPP
+
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
@@ -21,19 +24,19 @@ namespace LLVMFuzz
 {
     /// Generator for fixed size array from std::array
     /// example hwo we generte an std::array<int, 5> from fuzzer input
-    /// ArrayGen<IntegralGen<int>, 5> gen{IntegralGen<int>{}};
-    ///
+    /// 
+    /// ArrayBasedGenerator<IntegralGenerator<int>, 5> gen{IntegralGenerator<int>{}};
     /// LLVMFuzzInput input(data, size);
-    ///
     /// std::array<int, 5> values = gen.generate(input);
+    /// 
     template <typename ElementGenerator, std::size_t N>
-    class ArrayGenerator : public LLVMFuzzGenerator<ElementGenerator>
+    class ArrayBasedGenerator : public LLVMFuzzGenerator<ElementGenerator>
     {
       public:
         using T = typename ElementGenerator::ValueType;
         using ValueType = std::array<T, N>;
 
-        explicit ArrayGenerator(ElementGenerator elementGen)
+        explicit ArrayBasedGenerator(ElementGenerator elementGen)
             : m_elementGen(elementGen)
         {
         }
@@ -53,3 +56,5 @@ namespace LLVMFuzz
     };
 
 }; // namespace LLVMFuzz
+
+#endif // ARRAYBASEDGENERATOR_HPP

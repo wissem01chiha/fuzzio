@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
+#include <map>
+#include <unordered_map>
+
 namespace LLVMFuzz
 {
     /// Generator for std::map<key, value>
@@ -27,8 +32,8 @@ namespace LLVMFuzz
     ///   std::map<int, std::string> values = gen.generate(input);
     template <typename KeyGen, typename MappedGen,
               typename Compare = std::less<typename KeyGen::ValueType>>
-    class MapGen final
-        : public FuzzGen<std::map<typename KeyGen::ValueType,
+    class MapBasedGenerator final
+        : public LLVMFuzzGenerator<std::map<typename KeyGen::ValueType,
                                   typename MappedGen::ValueType, Compare>>
     {
       public:
@@ -67,8 +72,8 @@ namespace LLVMFuzz
     /// same as previous but for unoredred_map generation
     template <typename KeyGen, typename MappedGen,
               typename Compare = std::less<typename KeyGen::ValueType>>
-    class UnorderedMapGen final
-        : public FuzzGen<
+    class UnorderedMapGenerator final
+        : public LLVMFuzzGenerator<
               std::unordered_map<typename KeyGen::ValueType,
                                  typename MappedGen::ValueType, Compare>>
     {

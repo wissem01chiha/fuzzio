@@ -14,11 +14,26 @@
  * limitations under the License.
  */
 
-/// XML generator
-class LLVMXMLGenerator final
-{
-  public:
-    LLVMXMLGenerator() {}
 
-  private:
-};
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
+
+namespace LLVMFuzz
+{
+
+        // Returns a floating point number in the range [0.0, 1.0]. If there's
+        // no input data left, always returns 0.
+        template <typename T>
+        class  ProbabilityGenerator final : public LLVMFuzzGenerator<T>
+        {
+            static_assert(std::is_floating_point_v<T>);
+
+          public:
+            using ValueType = T;
+            ProbabilityGenerator() {}
+            ValueType generate(LLVMFuzzInput &input) const override {}
+
+          private:
+        };
+
+    }; // LLVMFuzz

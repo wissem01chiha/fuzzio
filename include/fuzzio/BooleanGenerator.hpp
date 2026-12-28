@@ -14,5 +14,25 @@
  * limitations under the License.
  */
 
+#ifndef BOOLEANGENERATOR_HPP
+#define BOOLEANGENERATOR_HPP
+
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
+
+namespace LLVMFuzz
+{
+
+    class BooleanGenerator final : public LLVMFuzzGenerator<bool>
+    {
+      public:
+        BooleanGenerator()=default;
+        bool generate(LLVMFuzzInput &input) const override
+        {
+            return (input.consume<uint8_t>() & 1) != 0;
+        }
+    };
+
+} // namespace LLVMFuzz
+
+#endif // BOOLEANGENERATOR_HPP

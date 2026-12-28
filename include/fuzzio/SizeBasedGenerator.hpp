@@ -14,23 +14,23 @@
  * limitations under the License.
  */
 
-#ifndef LLVMFUZZGENERATOR_HPP
-#define LLVMFUZZGENERATOR_HPP
-
+#include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
 
 namespace LLVMFuzz
 {
 
-    ///
-    template <typename T>
-    class LLVMFuzzGenerator
+    /// Returns a strictly poistive integer usful for functions that consume
+    /// size lengths like 0, 1, capacity−1, capacity, capacity+1, to detect
+    /// buffer overflows
+    class  SizeBasedGenerator final : public LLVMFuzzGenerator<size_t>
     {
       public:
-        virtual T generate(LLVMFuzzInput &input) const = 0;
-        virtual ~LLVMFuzzGenerator() = default;
+        using ValueType = size_t;
+        explicit SizeBasedGenerator() {}
+        ValueType generate(LLVMFuzzInput &input) const override {}
+
+      private:
     };
 
 }; // namespace LLVMFuzz
-
-#endif // LLVMFUZZGENERATOR_HPP

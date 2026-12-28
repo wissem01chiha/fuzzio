@@ -18,6 +18,7 @@
 #define UTF8STRINGGENERATOR_HPP
 
 #include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
 
 namespace LLVMFuzz
 {
@@ -49,4 +50,4 @@ namespace LLVMFuzz
 
 }; // namespace LLVMFuzz
 
-#endif /// UTF8STRINGGENERATOR_HPP
+#endif // UTF8STRINGGENERATOR_HPP

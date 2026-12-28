@@ -14,6 +14,13 @@
  * limitations under the License.
  */
 
+
+#include "LLVMFuzzGenerator.hpp"
+#include "LLVMFuzzInput.hpp"
+
+namespace LLVMFuzz
+{
+
 // generator for std::vector<Genertaor>, using compoitions,
 // we define a gnertor for a std::vetcor<T> uisng the elments generators
 // example of a genartor for a 2dmatrix
@@ -30,7 +37,7 @@
 // size are always comming for the fuzzer std::vetcor<int> vec =
 // matrixGen.generate(input);
 template <typename ElemGen>
-class FUZZ_API VectorGen final
+class  VectorGen final
 {
   public:
     using T = typename ElemGen::ValueType;
@@ -58,3 +65,6 @@ class FUZZ_API VectorGen final
     ElemGen m_elementGen;
     size_t m_maxElements;
 };
+
+
+}; // LLVMFuzz

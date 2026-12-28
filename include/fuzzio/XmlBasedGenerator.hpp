@@ -16,3 +16,11 @@
 
 #include "LLVMFuzzGenerator.hpp"
 #include "LLVMFuzzInput.hpp"
+
+class LLVMXMLGenerator final
+{
+  public:
+    LLVMXMLGenerator() {}
+
+  private:
+};
